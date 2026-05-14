@@ -1,0 +1,70 @@
+#include <iostream>
+#include <iomanip>
+#include <ctime>
+void printMatrix(double** matrix, int n, int m) {
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            std::cout << std::setw(8) << std::fixed << std::setprecision(1) << matrix[i][j];
+        }
+        std::cout << std::endl;
+    }
+}
+
+int main() {
+    setlocale(LC_ALL, "Ukrainian");
+    std::srand(static_cast<unsigned>(std::time(0)));
+
+    int n, m;
+    std::cout << "Введіть N (рядки) та M (стовпці): ";
+    std::cin >> n >> m;
+
+    if (n <= 0 || m <= 0) return 1;
+
+    double** matrix = new double*[n];
+    for (int i = 0; i < n; ++i) {
+        matrix[i] = new double[m];
+        for (int j = 0; j < m; ++j) {
+            matrix[i][j] = (std::rand() % 90) + 10; 
+        }
+    }
+
+    std::cout << "\nПочаткова матриця (" << m << " стовпців):" << std::endl;
+    printMatrix(matrix, n, m);
+
+    int extraColumns = m / 2; 
+    int newM = m + extraColumns;
+
+    double** newMatrix = new double*[n];
+    for (int i = 0; i < n; ++i) {
+        newMatrix[i] = new double[newM];
+    }
+
+    for (int i = 0; i < n; ++i) {
+        int currentNewJ = 0;
+        for (int j = 0; j < m; ++j) {
+            newMatrix[i][currentNewJ++] = matrix[i][j];
+
+            if ((j + 1) % 2 == 0) {
+                newMatrix[i][currentNewJ++] = 0.0; 
+            }
+        }
+    }
+
+    for (int i = 0; i < n; ++i) {
+        delete[] matrix[i];
+    }
+    delete[] matrix;
+
+    matrix = newMatrix;
+    m = newM;
+
+    std::cout << "\nМатриця після вставки стовпців після кожного парного (" << m << " стовпців):" << std::endl;
+    printMatrix(matrix, n, m);
+
+    for (int i = 0; i < n; ++i) {
+        delete[] matrix[i];
+    }
+    delete[] matrix;
+
+    return 0;
+}

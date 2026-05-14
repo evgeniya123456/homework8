@@ -1,0 +1,86 @@
+#include <iostream>
+#include <iomanip>
+#include <ctime>
+
+void printMatrix(double** matrix, int n, int m) {
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            std::cout << std::setw(8) << std::fixed << std::setprecision(2) << matrix[i][j];
+        }
+        std::cout << std::endl;
+    }
+}
+
+int main() {
+    setlocale(LC_ALL, "Ukrainian");
+    std::srand(static_cast<unsigned>(std::time(0)));
+
+    int n, m;
+    std::cout << "Введіть кількість рядків (N) та стовпців (M): ";
+    std::cin >> n >> m;
+
+    if (n <= 0 || m <= 0) {
+        std::cerr << "Помилка: Розміри мають бути додатними!" << std::endl;
+        return 1;
+    }
+
+    double** matrix = new double*[n];
+    for (int i = 0; i < n; ++i) {
+        matrix[i] = new double[m];
+    }
+
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            matrix[i][j] = (std::rand() % 1000) / 10.0; 
+        }
+    }
+
+    std::cout << "\nПочаткова матриця:" << std::endl;
+    printMatrix(matrix, n, m);
+
+    int k;
+    std::cout << "\nПісля якого стовпця додати новий (0 - перед першим, 1 - після першого і т.д. до " << m << "): ";
+    std::cin >> k;
+
+    if (k < 0 || k > m) {
+        std::cout << "Помилка: Некоректний номер стовпця!" << std::endl;
+    } else {
+        double** newMatrix = new double*[n];
+        for (int i = 0; i < n; ++i) {
+            newMatrix[i] = new double[m + 1];
+        }
+
+        for (int i = 0; i < n; ++i) {
+            int newJ = 0;
+            for (int j = 0; j < m; ++j) {
+                newMatrix[i][newJ++] = matrix[i][j];
+                
+                if (j == k - 1) {
+                    newMatrix[i][newJ++] = 0.0; 
+                }
+            }
+            if (k == 0) {
+                for (int j = m; j > 0; --j) newMatrix[i][j] = matrix[i][j-1];
+                newMatrix[i][0] = 0.0;
+            }
+        }
+
+        for (int i = 0; i < n; ++i) {
+            delete[] matrix[i];
+        }
+        delete[] matrix;
+
+        matrix = newMatrix;
+        m++; 
+
+        std::cout << "\nМатриця після додавання стовпця:" << std::endl;
+        printMatrix(matrix, n, m);
+    }
+
+    for (int i = 0; i < n; ++i) {
+        delete[] matrix[i];
+    }
+    delete[] matrix;
+
+    return 0;
+}
